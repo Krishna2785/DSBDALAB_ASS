@@ -1,0 +1,35 @@
+import numpy as np
+import pandas as pd
+
+df = pd.read_csv("dataset_facebook.csv",delimiter=";")
+
+df
+
+# create subset
+subset1 = df[['Type','Category','Post Month']]
+print(subset1.head())
+
+subset2 = df[['Type','comment','like']]
+print(subset2.head())
+
+# merged data
+merged = pd.concat([subset1,subset2],axis=1)
+print(merged.head())
+
+# sort data
+sorted_df = df.sort_values(by=['like'],ascending=False)
+print(sorted_df.head())
+
+sorted_df=df.sort_values(by=['Post Month'],ascending=False)
+print(sorted_df)
+
+# transpose
+transposed = df.head().transpose()
+print(transposed)
+
+# shape check and reshape
+print(df.shape)
+
+arr = np.array(df[['Post Month','Post Weekday']].head(6))
+reshaped = arr.reshape(3,4)
+print(reshaped)

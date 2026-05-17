@@ -1,0 +1,99 @@
+import pandas as pd
+import numpy as np
+
+air=pd.read_csv('air_quality_dataset.csv')
+air.head()
+
+air.info()
+
+#Data cleaning
+#cheak missing value
+print(air.isnull().sum())
+
+air.fillna(air.mode().iloc[0], inplace=True)  #filled null values
+
+#remove duplicates
+air.drop_duplicates(inplace=True)
+
+#data after data cleaning
+print(air.isnull().sum())
+
+# Split dataset into two parts
+data1 = air[['Date', 'City', 'AQI']]
+data2 = air[['PM2.5', 'PM10', 'Ozone', 'NO2', 'CO', 'SO2', 'Temperature', 'Humidity']]
+
+integrated_data = pd.concat([data1, data2], axis=1)
+
+print(integrated_data.head())
+
+air['Date'] = pd.to_datetime(air['Date'])
+air.head()
+
+#lable Encoding
+from sklearn.preprocessing import LabelEncoder
+le = LabelEncoder()
+air['City'] = le.fit_transform(air['City'])
+
+air.head()
+
+#Feature Scaling
+from sklearn.preprocessing import StandardScaler
+scaler = StandardScaler()
+numeric_cols = ['AQI','PM2.5','PM10','Ozone','NO2','CO','SO2','Temperature','Humidity']
+air[numeric_cols] = scaler.fit_transform(air[numeric_cols])
+air.head()
+
+print((air[['AQI','PM2.5','PM10','Ozone','NO2','CO','SO2']] < 0).sum())
+
+#fix negative value
+air.fillna(air.mean(), inplace=True)
+
+def categorize_aqi(aqi):
+    if aqi <= 50:
+        return "Good"
+    elif aqi <= 100:
+        return "Moderate"
+    else:
+        return "Poor"
+
+air['AQI_Level'] = air['AQI'].apply(categorize_aqi)
+
+#Select Features (X) and Target (y)
+X = air[['PM2.5','PM10','Ozone','NO2','CO','SO2','Temperature','Humidity']]
+y = air['AQI_Level']
+
+#Split Data into Training and Testing
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+#choose model
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+
+# Features
+X = air[['PM2.5','PM10','Ozone','NO2','CO','SO2','Temperature','Humidity']]
+
+# Target
+y = air['AQI']
+
+# Split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# Prediction
+y_pred = model.predict(X_test)
+
+# Evaluation
+print("MSE:", mean_squared_error(y_test, y_pred))
+print("R2 Score:", r2_score(y_test, y_pred))
+
+print(air['AQI_Level'].value_counts())
